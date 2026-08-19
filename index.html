@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virnex — Análise de crescimento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;500&family=IBM+Plex+Mono:wght@400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-a:#17171A; --bg-b:#0C0C0E;
+  --paper:#F2EFEA; --light:#D8D4CE; --warm:#A19C95; --lead:#6E6A65;
+  --pink:#E86A93; --pink-on-paper:#C24C75;
+  --ink:#0D0D0F;
+  --dot:#3A3A3F;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh; color:var(--paper);
+  font-family:'Archivo',system-ui,sans-serif; font-weight:300;
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(255,255,255,.09) 0%, rgba(255,255,255,0) 60%),
+    linear-gradient(180deg,var(--bg-a) 0%, var(--bg-b) 70%);
+  background-attachment:fixed;
+  display:flex; flex-direction:column;
+  position:relative; overflow-x:hidden;
+}
+body::before{
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size:4px 4px;
+}
+
+header{position:relative;z-index:2;padding:38px 30px 0;display:flex;align-items:center;justify-content:space-between}
+.mark{font-family:'Archivo';font-weight:300;font-size:15px;letter-spacing:.42em;text-indent:.42em}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--lead)}
+
+main{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;padding:44px 24px 30px}
+.shell{width:100%;max-width:600px;position:relative}
+.halo{position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:440px;height:220px;
+  background:radial-gradient(ellipse at center, rgba(255,255,255,.15) 0%, rgba(255,255,255,0) 70%);
+  filter:blur(70px);pointer-events:none;z-index:-1}
+
+.glass{
+  position:relative;overflow:hidden;border-radius:44px;
+  border:1px solid rgba(255,255,255,.10);
+  background:linear-gradient(135deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.02) 100%);
+  box-shadow:0 30px 60px rgba(0,0,0,.55);
+  padding:56px 52px 44px;
+}
+.glass::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
+.glass::after{content:'';position:absolute;top:-90px;right:-90px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(232,106,147,.16) 0%,rgba(232,106,147,0) 70%);filter:blur(40px);pointer-events:none}
+
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.30em;text-transform:uppercase;color:var(--lead);margin-bottom:30px}
+.q{font-family:'Instrument Serif',serif;font-weight:400;font-size:40px;line-height:1.04;letter-spacing:-.02em;margin-bottom:16px}
+.q i{font-style:italic;color:var(--pink)}
+.hint{font-size:14.5px;line-height:1.7;color:var(--warm);margin-bottom:36px;max-width:44ch}
+
+label{display:block;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--lead);margin-bottom:10px}
+input{width:100%;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.14);
+  color:var(--paper);font-family:'Archivo';font-weight:300;font-size:17px;padding:8px 0 13px;transition:border-color .3s}
+input::placeholder{color:#4A4642}
+input:focus{outline:none;border-bottom-color:var(--pink)}
+.field{margin-bottom:28px}
+
+.opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;cursor:pointer;
+  border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.035);
+  border-radius:24px;padding:20px 24px;margin-bottom:10px;
+  color:var(--paper);font-family:'Archivo';font-weight:300;font-size:15px;
+  transition:border-color .25s,background .25s}
+.opt:hover{border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
+.opt[aria-checked="true"]{border-color:var(--pink)}
+.tick{flex:none;width:18px;height:18px;border-radius:50%;border:1px solid var(--dot);position:relative}
+.opt[aria-checked="true"] .tick{border-color:var(--pink)}
+.opt[aria-checked="true"] .tick::after{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--pink)}
+.opt small{display:block;font-size:12px;color:var(--warm);margin-top:5px}
+.opt b{font-weight:500}
+
+.pill{position:relative;display:inline-block;border-radius:999px;padding:2px;cursor:pointer;border:0;
+  background:linear-gradient(120deg,rgba(255,255,255,.85) 0%, var(--pink) 100%);
+  box-shadow:0 0 26px rgba(232,106,147,.30)}
+.pill span{display:block;border-radius:999px;background:linear-gradient(180deg,#141416,#0B0B0D);
+  padding:16px 42px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;
+  background-clip:padding-box}
+.pill em{font-style:normal;background:linear-gradient(90deg,#FFFFFF,#8F8A84);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{display:flex;align-items:center;gap:26px;margin-top:38px;flex-wrap:wrap}
+.back{background:none;border:0;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--lead)}
+.back:hover{color:var(--light)}
+.err{color:var(--pink);font-size:12.5px;margin-top:16px;min-height:18px}
+
+.flow{display:flex;align-items:center;justify-content:center;gap:0;margin-top:34px;position:relative;z-index:2}
+.node{width:7px;height:7px;border-radius:50%;background:var(--dot);flex:none;transition:background .4s}
+.node.done{background:var(--warm)}
+.node.now{background:var(--paper);box-shadow:0 0 0 4px rgba(242,239,234,.10)}
+.node.end{background:var(--pink)}
+.seg{width:26px;height:1px;background-image:linear-gradient(90deg,var(--dot) 8px, transparent 8px);background-size:18px 1px}
+
+.paper-card{background:var(--paper);color:var(--ink);border-radius:44px;padding:44px;margin:8px 0 4px}
+.paper-card p{font-family:'Instrument Serif',serif;font-size:27px;line-height:1.24;letter-spacing:-.02em}
+.paper-card em{font-style:italic;color:var(--pink-on-paper)}
+.metal{background:linear-gradient(180deg,#FFFFFF 0%,#DAD5CF 55%,#8F8A84 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.ledger{margin-top:32px;border-top:1px solid rgba(255,255,255,.10);padding-top:8px}
+.row{display:flex;justify-content:space-between;gap:18px;padding:11px 0;font-size:13px}
+.row span{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--lead)}
+.row b{font-weight:500;color:var(--light);text-align:right}
+
+footer{position:relative;z-index:2;padding:26px;text-align:center}
+.step{animation:in .6s cubic-bezier(.22,1,.36,1) both}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+:focus-visible{outline:1px solid var(--pink);outline-offset:5px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:560px){
+  .glass{padding:38px 26px 34px;border-radius:32px}
+  .q{font-size:29px}
+  .paper-card{padding:30px;border-radius:30px}
+  .paper-card p{font-size:21px}
+  .pill{display:block;width:100%}
+  .pill span{text-align:center;padding:17px 20px}
+  .seg{width:16px}
+  header{padding:28px 22px 0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="mark">VIRNEX</div>
+  <div class="mono" id="count">01 / 07</div>
+</header>
+
+<main>
+  <div class="shell">
+    <div class="halo"></div>
+    <div class="glass" id="stage"></div>
+    <div class="flow" id="flow"></div>
+  </div>
+</main>
+
+<footer><span class="mono">Suas informações não são compartilhadas com terceiros</span></footer>
+
+<script>
+const D = {};
+const steps = [
+  { key:'email', eyebrow:'Análise de crescimento',
+    q:'Qual é o seu <i>e-mail</i>?',
+    hint:'É por onde enviamos a confirmação e o material da análise.',
+    fields:[{n:'email', label:'E-mail', ph:'nome@empresa.com', type:'email'}] },
+
+  { key:'nome', eyebrow:'Análise de crescimento',
+    q:'Como podemos te <i>chamar</i>?',
+    fields:[{n:'nome', label:'Seu nome', ph:'Nome e sobrenome'},
+            {n:'empresa', label:'Nome da empresa', ph:'Como aparece para o cliente'}] },
+
+  { key:'fone', eyebrow:'Análise de crescimento',
+    q:'Qual o seu <i>WhatsApp</i>?',
+    hint:'Usamos apenas para combinar o horário da conversa.',
+    fields:[{n:'fone', label:'WhatsApp', ph:'(000) 000-0000', type:'tel'}] },
+
+  { key:'onde', eyebrow:'Análise de crescimento',
+    q:'Onde e com o que você <i>trabalha</i>?',
+    fields:[{n:'segmento', label:'Segmento', ph:'Cleaning, painting, landscaping…'},
+            {n:'cidade', label:'Cidade e estado', ph:'Orlando, FL'}] },
+
+  { key:'capacidade', eyebrow:'Sobre a operação',
+    q:'Quantos clientes novos você atende bem por <i>mês</i>?',
+    hint:'Sem contratar ninguém e sem atrasar quem já é cliente. Essa resposta define a meta: não adianta gerar demanda que a operação não absorve.',
+    opts:[
+      {v:'Até 5 clientes', s:'Operação enxuta, agenda cheia', leads:[13,13]},
+      {v:'De 6 a 15 clientes', s:'Tem folga para crescer agora', leads:[30,75]},
+      {v:'De 16 a 30 clientes', s:'Estrutura montada, quer escalar', leads:[80,150]},
+      {v:'Mais de 30 clientes', s:'Equipe pronta para volume', leads:[150,150]} ] },
+
+  { key:'investe', eyebrow:'Sobre a operação',
+    q:'Quanto você investe em anúncios <i>hoje</i>?',
+    hint:'Não existe resposta errada. Serve para sabermos de onde a conta parte.',
+    opts:[
+      {v:'Ainda não invisto', s:'Clientes vêm de indicação e boca a boca'},
+      {v:'Até US$500 por mês', s:'Testando, sem estrutura definida'},
+      {v:'Entre US$500 e US$1.500', s:'Investindo, sem leitura clara de retorno'},
+      {v:'Acima de US$1.500', s:'Volume relevante, quer eficiência'} ] }
+];
+
+const stage=document.getElementById('stage'), flow=document.getElementById('flow'), count=document.getElementById('count');
+let i=0;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function paintFlow(){
+  let h='';
+  for(let k=0;k<=steps.length;k++){
+    const cls = k===steps.length ? 'node end' : k<i ? 'node done' : k===i ? 'node now' : 'node';
+    h += (k? '<div class="seg"></div>':'') + '<div class="'+cls+'"></div>';
+  }
+  flow.innerHTML=h;
+}
+
+function paint(){
+  count.textContent = String(Math.min(i+1,steps.length+1)).padStart(2,'0') + ' / 07';
+  paintFlow();
+  i<steps.length ? renderStep(steps[i]) : renderDone();
+  const f = stage.querySelector('input, .opt');
+  if(f && window.innerWidth>640) f.focus();
+}
+
+function renderStep(s){
+  let body='';
+  if(s.fields) body = s.fields.map(f=>`
+    <div class="field"><label for="${f.n}">${f.label}</label>
+    <input id="${f.n}" type="${f.type||'text'}" placeholder="${f.ph}" value="${esc(D[f.n]||'')}" autocomplete="on"></div>`).join('');
+  else body = s.opts.map((o,k)=>`
+    <button class="opt" role="radio" data-k="${k}" aria-checked="${D[s.key]===o.v}">
+      <span class="tick"></span><span><b>${o.v}</b><small>${o.s}</small></span></button>`).join('');
+
+  stage.innerHTML = `<div class="step">
+    <div class="eyebrow">${s.eyebrow}</div>
+    <h1 class="q">${s.q}</h1>
+    ${s.hint?`<p class="hint">${s.hint}</p>`:''}
+    <div ${s.opts?'role="radiogroup" aria-label="Escolha uma opção"':''}>${body}</div>
+    <p class="err" id="err" role="alert"></p>
+    <nav>
+      <button class="pill" id="go"><span><em>Continuar</em></span></button>
+      ${i>0?'<button class="back" id="back">Voltar</button>':''}
+    </nav></div>`;
+
+  stage.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const o=s.opts[+b.dataset.k];
+    D[s.key]=o.v; if(o.leads) D._leads=o.leads;
+    stage.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-checked','false'));
+    b.setAttribute('aria-checked','true');
+    document.getElementById('err').textContent='';
+    setTimeout(next,300);
+  });
+  stage.querySelectorAll('input').forEach(inp=>{
+    inp.oninput=()=>document.getElementById('err').textContent='';
+    inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();next();}};
+  });
+  document.getElementById('go').onclick=next;
+  const b=document.getElementById('back'); if(b) b.onclick=()=>{i--;paint();};
+}
+
+function next(){
+  const s=steps[i], err=document.getElementById('err');
+  if(s.opts){ if(!D[s.key]) return err.textContent='Escolha uma opção para continuar.'; }
+  else{
+    for(const f of s.fields){
+      const el=document.getElementById(f.n), v=el.value.trim();
+      if(!v){el.focus(); return err.textContent='Preencha este campo para continuar.';}
+      if(f.type==='email' && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)){el.focus(); return err.textContent='Confira o e-mail, parece incompleto.';}
+      if(f.type==='tel' && v.replace(/\D/g,'').length<10){el.focus(); return err.textContent='Informe um número com DDD.';}
+      D[f.n]=v;
+    }
+  }
+  i++; paint();
+}
+
+function renderDone(){
+  const L=D._leads||[0,0];
+  const faixa = L[0]===L[1] ? L[0] : L[0]+' a '+L[1];
+  stage.innerHTML=`<div class="step">
+    <div class="eyebrow">Recebido</div>
+    <h1 class="q metal">Obrigado, ${esc((D.nome||'').split(' ')[0])}.</h1>
+    <p class="hint">Vamos revisar as informações da ${esc(D.empresa||'sua empresa')} e chamar você no WhatsApp para marcar o diagnóstico. A análise não tem custo e o plano fica com você de qualquer forma.</p>
+    <div class="paper-card"><p>Para trazer ${esc((D.capacidade||'').toLowerCase())} por mês com fechamento de 20%, sua operação precisa de cerca de <em>${faixa} oportunidades mensais</em>. É daqui que a conta começa.</p></div>
+    <div class="ledger">
+      <div class="row"><span>Empresa</span><b>${esc(D.empresa||'—')}</b></div>
+      <div class="row"><span>Segmento</span><b>${esc(D.segmento||'—')}</b></div>
+      <div class="row"><span>Região</span><b>${esc(D.cidade||'—')}</b></div>
+      <div class="row"><span>Capacidade</span><b>${esc(D.capacidade||'—')}</b></div>
+      <div class="row"><span>Investimento atual</span><b>${esc(D.investe||'—')}</b></div>
+    </div>
+    <nav><button class="pill" id="go"><span><em>Agendar a conversa</em></span></button></nav></div>`;
+  document.getElementById('go').onclick=()=>alert('Integrar aqui: envio para o CRM e redirect para o Calendly.');
+}
+paint();
+</script>
+</body>
+</html>

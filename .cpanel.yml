@@ -1,0 +1,9 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=$HOME/public_html/
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/cp -f index.html $DEPLOYPATH
+    - /bin/bash -c 'shopt -s nullglob; for f in *.css *.js; do cp -f "$f" "$DEPLOYPATH"; done'
+    - /bin/bash -c 'if [ -d assets ]; then cp -r assets "$DEPLOYPATH"; fi'
+    - /bin/bash -c 'if [ -f .htaccess ]; then cp -f .htaccess "$DEPLOYPATH"; fi'
