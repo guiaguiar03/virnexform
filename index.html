@@ -189,6 +189,51 @@ const stage=document.getElementById('stage'), flow=document.getElementById('flow
 let i=0;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+const SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbw79uHGBB25NyDqM5lNkCi4b6AAmAhwcuhkpcia2mZxay6JlMWaqiyud87HBhVGr9K0ig/exec';
+const qs = new URLSearchParams(window.location.search);
+const UTM = {
+  utm_source: qs.get('utm_source') || '',
+  utm_medium: qs.get('utm_medium') || '',
+  utm_campaign: qs.get('utm_campaign') || '',
+  utm_content: qs.get('utm_content') || '',
+  fbclid: qs.get('fbclid') || ''
+};
+
+function submitToSheet(btn){
+  const payload = {
+    nome: D.nome || '',
+    telefone: D.fone || '',
+    email: D.email || '',
+    empresa: D.empresa || '',
+    resposta1: [D.segmento, D.cidade].filter(Boolean).join(' — '),
+    resposta2: D.capacidade || '',
+    resposta3: D.investe || '',
+    utm_source: UTM.utm_source,
+    utm_medium: UTM.utm_medium,
+    utm_campaign: UTM.utm_campaign,
+    utm_content: UTM.utm_content,
+    fbclid: UTM.fbclid
+  };
+
+  const label = btn.querySelector('em');
+  const original = label.textContent;
+  btn.disabled = true;
+  label.textContent = 'Enviando…';
+
+  fetch(SHEET_WEBHOOK_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).then(()=>{
+    label.textContent = 'Agendamento enviado';
+  }).catch(()=>{
+    btn.disabled = false;
+    label.textContent = original;
+    alert('Não foi possível enviar agora. Tente novamente.');
+  });
+}
+
 function paintFlow(){
   let h='';
   for(let k=0;k<=steps.length;k++){
@@ -273,7 +318,8 @@ function renderDone(){
       <div class="row"><span>Investimento atual</span><b>${esc(D.investe||'—')}</b></div>
     </div>
     <nav><button class="pill" id="go"><span><em>Agendar a conversa</em></span></button></nav></div>`;
-  document.getElementById('go').onclick=()=>alert('Integrar aqui: envio para o CRM e redirect para o Calendly.');
+  const goBtn=document.getElementById('go');
+  goBtn.onclick=()=>submitToSheet(goBtn);
 }
 paint();
 </script>
